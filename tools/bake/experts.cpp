@@ -132,10 +132,14 @@ int cmd_rtn(const Args &a) {
 }
 
 int cmd_check_layout(const Args &a) {
-  const auto src = m::Checkpoint::open(a.str("src", home() + "/models/Qwen3.8-Flash-Next"));
+  const std::string src_dir = a.str("src", home() + "/models/Qwen3.8-Flash-Next");
+  const auto src = m::Checkpoint::open(src_dir);
   const auto ref = m::Checkpoint::open(a.str("ref", home() + "/models/qwen38-w4a16"));
   const int layer = static_cast<int>(a.num("layer", 0)), n_ex = static_cast<int>(a.num("experts", 8));
+  // The expert geometry comes from the source's config: ArShape's own defaults are one checkpoint's sizes (cmd_rtn).
+  const q38::Config mc = q38::Config::parse(m::ModelConfig::load(src_dir));
   q::ArShape s;
+  s.hidden = mc.hidden, s.inter = mc.moe_inter, s.experts = mc.experts, s.topk = mc.topk;
   const int H = s.hidden, I = s.inter;
   std::vector<uint16_t> gu, dn;
   read_layer_experts(src, layer, s, gu, dn);
