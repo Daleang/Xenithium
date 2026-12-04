@@ -641,6 +641,7 @@ model::ArchEntry entry() {
         Config c = Config::parse(mc);  // ple_layer from config; validate() checks it against the checkpoint
         return std::make_unique<Qwen38>(std::move(c));
       },
+      {"qwen4_moe"},
   };
 }
 
